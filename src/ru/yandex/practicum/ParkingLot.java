@@ -35,7 +35,7 @@ public class ParkingLot extends AbstractParkingLot {
             if (number == null || number.trim().isEmpty()) {
                 throw new ParkingException("empty car number");
             }
-            if (carType == null || carType.trim().isEmpty()) {
+            if (carType == null || carType.isEmpty()) {
                 throw new ParkingException("unknown car type");
             }
 
@@ -45,14 +45,10 @@ public class ParkingLot extends AbstractParkingLot {
                 throw new ParkingException("already parked");
             }
 
-            char first = Character.toUpperCase(carType.trim().charAt(0)); // N/E/P
+            char first = firstNonSpaceUpper(carType); // N/E/P
+
             SpotType neededSpotType = spotTypeByFirstLetter(first);
-
             ParkingSpot spot = findFirstFreeSpotOfType(neededSpotType);
-            if (spot == null) {
-                throw new ParkingException("no free parking spot");
-            }
-
 
             Car car = new Car(number, carTypeByFirstLetter(first));
             Client client = new Client(car);
@@ -104,26 +100,36 @@ public class ParkingLot extends AbstractParkingLot {
         return parkedByNumber.isEmpty();
     }
 
-    private ParkingSpot findFirstFreeSpotOfType(SpotType type) {
+    private ParkingSpot findFirstFreeSpotOfType(SpotType type) throws ParkingException {
         for (ParkingSpot spot : spots) {
             if (spot != null && spot.isFree() && spot.getType() == type) {
                 return spot;
             }
         }
-        return null;
+        throw new ParkingException("no free parking spot");
     }
 
     private SpotType spotTypeByFirstLetter(char first) throws ParkingException {
         if (first == 'N') return SpotType.NORMAL;
         if (first == 'E') return SpotType.ELECTRIC;
         if (first == 'P') return SpotType.PREMIUM;
-        throw new ParkingException("unknown car type");
+        throw new ParkingException("unknown prefix: " + first);
     }
 
     private CarType carTypeByFirstLetter(char first) throws ParkingException {
         if (first == 'N') return CarType.NORMAL;
         if (first == 'E') return CarType.ELECTRIC;
         if (first == 'P') return CarType.PREMIUM;
+        throw new ParkingException("unknown prefix: " + first);
+    }
+
+    private char firstNonSpaceUpper(String s) throws ParkingException {
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (!Character.isWhitespace(ch)) {
+                return Character.toUpperCase(ch);
+            }
+        }
         throw new ParkingException("unknown car type");
     }
 }
